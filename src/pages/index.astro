@@ -1,0 +1,309 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { SITE, SOCIALS, STACK, PROJECTS, EXPERIENCE, EDUCATION, VIDEOS } from '../data/site';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p: string) => base + p.replace(/^\//, '');
+const media = (p: string) => (/^https?:/.test(p) ? p : u(p));
+const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const building = PROJECTS.find((p) => p.status === 'In progress');
+---
+<Base>
+  <section class="hero">
+    <div class="hero__bg"></div>
+    <div class="wrap hero__in">
+      <span class="eyebrow">Full-stack developer · {SITE.location}</span>
+      <h1>Build in silence.<br /><em>Arrive loud.</em></h1>
+      <p class="hero__lede">
+        I'm Muqeet — I build full-stack, AI-powered web apps with React and Python, then break down how they
+        actually work: RAG, embeddings, Docker, background jobs.
+      </p>
+      <div class="hero__cta">
+        <a class="btn btn--solid" href="#projects">See what I've shipped →</a>
+        <a class="btn btn--ghost" href={u('blog/')}>Read the blog</a>
+      </div>
+      <div class="hero__stats">
+        <span><b>{PROJECTS.length}</b> projects</span>
+        <span><b>2</b> dev roles</span>
+        <span><b>MIT</b> · QUT</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="marq-block" aria-label="Tech stack">
+    <div class="marq-label">Built with</div>
+    <div class="marq">
+      <div class="marq__track">
+        {[...STACK, ...STACK].map((s, i) => <span aria-hidden={i >= STACK.length ? 'true' : undefined}>{s}</span>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="wrap">
+      <div class="shead">
+        <div>
+          <span class="eyebrow">Deployed &amp; live</span>
+          <h2>Projects.</h2>
+          <p>Things I've actually shipped — not concepts.</p>
+        </div>
+      </div>
+      <div class="pgrid">
+        {PROJECTS.map((p) => (
+          <article class="pcard">
+            <div class="pcard__top">
+              <h3>{p.name}</h3>
+              <span class:list={['status', p.status === 'In progress' && 'status--wip']}>{p.status}</span>
+            </div>
+            <p>{p.blurb}</p>
+            <div class="pcard__tags">{p.tags.map((t) => <span class="tag">{t}</span>)}</div>
+            {(p.live || p.code) && (
+              <div class="pcard__links">
+                {p.live && <a href={p.live} target="_blank" rel="noopener">Live ↗</a>}
+                {p.code && <a href={p.code} target="_blank" rel="noopener">Code ↗</a>}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {building && (
+    <section class="section section--tight">
+      <div class="wrap">
+        <div class="feature">
+          <div class="feature__txt">
+            <span class="live-dot">Currently building</span>
+            <h2>{building.name} — the RAG pipeline, in the open.</h2>
+            <p>Turning raw financial filings into an AI analyst: PDF → markdown → chunks → embeddings → retrieval → answers. I'm documenting each stage as I build it.</p>
+            <a class="btn btn--solid" href={u('blog/')}>Follow along on the blog →</a>
+          </div>
+          <div class="feature__media" aria-hidden="true">
+            <ol class="pipe">
+              {['PDF', 'Markdown', 'Chunks', 'Embeddings', 'Retrieval', 'Answer'].map((s, i) => (
+                <li><span>{String(i + 1).padStart(2, '0')}</span>{s}</li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <hr class="rule" />
+
+  <section class="section" id="experience">
+    <div class="wrap xp">
+      <div>
+        <span class="eyebrow">Where I've worked</span>
+        <h2 class="xp__h">Experience.</h2>
+        <div class="edu">
+          <span class="tag">Education</span>
+          <b>{EDUCATION.degree}</b>
+          <span>{EDUCATION.school} · {EDUCATION.when}</span>
+        </div>
+      </div>
+      <ol class="xp__list">
+        {EXPERIENCE.map((x) => (
+          <li>
+            <div class="xp__meta"><span>{x.when}</span><span>{x.where}</span></div>
+            <h3>{x.role} <em>· {x.org}</em></h3>
+            <ul>{x.points.map((pt) => <li>{pt}</li>)}</ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="section" id="videos">
+    <div class="wrap">
+      <div class="shead">
+        <div>
+          <span class="eyebrow">Straight from the feed</span>
+          <h2>Latest videos.</h2>
+          <p>Short-form explainers on how AI systems get built.</p>
+        </div>
+        <a class="seeall" href="https://www.instagram.com/muqeet.archive/" target="_blank" rel="noopener">@muqeet.archive →</a>
+      </div>
+      <div class="vrow">
+        <button class="varrow varrow--prev" id="vPrev" aria-label="Previous">‹</button>
+        <div class="vtrack" id="vtrack">
+          {VIDEOS.map((v, i) => (
+            <a class="vcard" href={v.href} target="_blank" rel="noopener" data-vid>
+              <div class="vcard__media">
+                {v.src ? (
+                  <video src={media(v.src)} poster={v.poster ? media(v.poster) : undefined} muted loop playsinline preload="metadata" />
+                ) : v.poster ? (
+                  <img src={media(v.poster)} alt="" loading="lazy" />
+                ) : (
+                  <div class="vcard__ph"><small>REEL {String(i + 1).padStart(2, '0')}</small></div>
+                )}
+                <span class="vcard__play">▶</span>
+                <div class="vcard__grad"></div>
+                <div class="vcard__cap">
+                  <div class="vcard__eyebrow">Reel</div>
+                  <div class="vcard__title">{v.title}</div>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+        <button class="varrow varrow--next" id="vNext" aria-label="Next">›</button>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="section" id="writing">
+    <div class="wrap">
+      <div class="shead">
+        <div>
+          <span class="eyebrow">Writing</span>
+          <h2>From the blog.</h2>
+          <p>Longer notes on what I'm building and what I learn along the way.</p>
+        </div>
+        <a class="seeall" href={u('blog/')}>All posts →</a>
+      </div>
+      <ul class="plist">
+        {posts.map((p) => (
+          <li>
+            <a href={u(`blog/${p.id}/`)}>
+              <time datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time>
+              <div><h3>{p.data.title}</h3><p>{p.data.description}</p></div>
+              <span class="arrow">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="section" id="contact">
+    <div class="wrap contact">
+      <span class="eyebrow">Get in touch</span>
+      <h2>Have a project, role or idea? <em>Let's talk.</em></h2>
+      <p>I'm open to full-stack and AI engineering roles, and always happy to chat about what you're building.</p>
+      <div class="hero__cta" style="justify-content:center">
+        <a class="btn btn--solid" href={`mailto:${SITE.email}`}>Email me →</a>
+        {SOCIALS.map((s) => <a class="btn btn--ghost" href={s.href} target="_blank" rel="noopener">{s.label}</a>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const track = document.getElementById('vtrack');
+  if (track) {
+    track.querySelectorAll<HTMLElement>('[data-vid]').forEach((card) => {
+      const v = card.querySelector('video');
+      if (!v) return;
+      card.addEventListener('mouseenter', () => v.play().catch(() => {}));
+      card.addEventListener('mouseleave', () => { v.pause(); v.currentTime = 0; });
+    });
+    const step = () => (track.querySelector('.vcard')?.getBoundingClientRect().width ?? 300) + 20;
+    document.getElementById('vPrev')?.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    document.getElementById('vNext')?.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+  }
+</script>
+
+<style>
+  .hero{position:relative;overflow:hidden}
+  .hero__bg{position:absolute;inset:0;background:radial-gradient(120% 90% at 82% 0%,color-mix(in srgb,var(--clay) 13%,transparent),transparent 55%),radial-gradient(90% 80% at 0% 100%,color-mix(in srgb,var(--clay) 7%,transparent),transparent 60%),linear-gradient(180deg,var(--hero-a),var(--hero-b))}
+  .hero__bg::after{content:"";position:absolute;inset:0;opacity:.6;background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:4px 4px}
+  .hero__in{position:relative;padding-top:clamp(48px,9vw,96px);padding-bottom:clamp(56px,9vw,110px)}
+  .hero h1{font-size:clamp(46px,9vw,104px);letter-spacing:-.03em;max-width:14ch;margin-top:20px}
+  .hero h1 em,.contact h2 em{color:var(--clay)}
+  .hero__lede{margin-top:26px;max-width:54ch;font-size:clamp(17px,2.1vw,21px);color:var(--ink-dim)}
+  .hero__cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+  .hero__stats{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:46px;font-size:15px;color:var(--muted);font-family:var(--mono)}
+  .hero__stats b{color:var(--ink)}
+
+  .marq-block{padding-block:clamp(34px,6vw,54px);border-block:1px solid var(--line);background:var(--bg-2)}
+  .marq-label{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:22px}
+  .marq{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .marq__track{display:flex;gap:56px;width:max-content;animation:scroll 48s linear infinite}
+  .marq:hover .marq__track{animation-play-state:paused}
+  .marq__track span{font-family:var(--serif);font-size:22px;color:var(--ink-dim);white-space:nowrap}
+  @keyframes scroll{to{transform:translateX(calc(-50% - 28px))}}
+
+  .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  .pcard{display:flex;flex-direction:column;gap:14px;padding:26px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);transition:transform .25s,border-color .25s}
+  .pcard:hover{transform:translateY(-4px);border-color:var(--line-strong)}
+  .pcard__top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .pcard h3{font-family:var(--sans);font-weight:700;font-size:20px;letter-spacing:0}
+  .pcard p{color:var(--ink-dim);font-size:15px;margin:0}
+  .pcard__tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+  .pcard__links{display:flex;gap:18px;font-family:var(--mono);font-size:13px;color:var(--clay)}
+  .pcard__links a:hover{color:var(--clay-deep)}
+  .status{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--clay)}
+  .status--wip{color:#D64535}
+
+  .section--tight{padding-top:0}
+  .feature{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(150deg,var(--feat-a),var(--feat-b));display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+  .feature__txt{padding:clamp(30px,4vw,52px)}
+  .feature__txt h2{font-size:clamp(28px,4vw,42px);max-width:16ch;margin-top:16px}
+  .feature__txt p{color:var(--ink-dim);margin:1em 0 1.6em;max-width:42ch}
+  .feature__media{display:grid;place-items:center;padding:32px;background:radial-gradient(70% 60% at 60% 40%,color-mix(in srgb,var(--clay) 17%,transparent),transparent 60%),var(--feat-media)}
+  .pipe{list-style:none;margin:0;padding:0;display:grid;gap:10px;width:min(280px,100%)}
+  .pipe li{display:flex;gap:14px;align-items:center;padding:11px 16px;border:1px solid var(--line-strong);border-radius:12px;background:var(--panel);font-weight:600;font-size:15px}
+  .pipe li span{font-family:var(--mono);font-size:11px;color:var(--clay);font-weight:400}
+  .pipe li:last-child{background:var(--clay);color:var(--on-clay);border-color:var(--clay)}
+  .pipe li:last-child span{color:var(--on-clay)}
+  .live-dot{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:#D64535;text-transform:uppercase}
+  .live-dot::before{content:"";width:8px;height:8px;border-radius:99px;background:#D64535;animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(214,69,53,.5)}70%{box-shadow:0 0 0 10px rgba(214,69,53,0)}100%{box-shadow:0 0 0 0 rgba(214,69,53,0)}}
+
+  .xp{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(28px,5vw,64px)}
+  .xp__h{font-size:clamp(30px,4.4vw,48px);margin-top:14px}
+  .edu{margin-top:32px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+  .edu span:last-child{color:var(--muted);font-size:14px}
+  .xp__list{list-style:none;margin:0;padding:0}
+  .xp__list>li{padding:26px 0;border-top:1px solid var(--line)}
+  .xp__list>li:first-child{border-top:0;padding-top:0}
+  .xp__meta{display:flex;gap:16px;font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .xp__list h3{font-family:var(--sans);font-weight:700;font-size:20px;letter-spacing:0;margin-top:8px}
+  .xp__list h3 em{font-style:normal;color:var(--clay);font-weight:500}
+  .xp__list ul{margin:12px 0 0;padding-left:18px;color:var(--ink-dim);font-size:15px}
+  .xp__list ul li{margin-top:6px}
+
+  .vrow{position:relative}
+  .vtrack{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;scrollbar-width:none}
+  .vtrack::-webkit-scrollbar{display:none}
+  .vcard{flex:0 0 clamp(220px,64vw,280px);scroll-snap-align:start}
+  .vcard__media{position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(150deg,var(--media-a),var(--media-b));transition:transform .3s,box-shadow .3s}
+  .vcard:hover .vcard__media{transform:translateY(-4px);box-shadow:0 18px 40px var(--shadow)}
+  .vcard__media video,.vcard__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .vcard__ph{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(80% 60% at 50% 30%,color-mix(in srgb,var(--clay) 15%,transparent),transparent 60%)}
+  .vcard__ph small{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.12em}
+  .vcard__grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(20,14,10,.78),rgba(20,14,10,.15) 45%,transparent 62%)}
+  .vcard__cap{position:absolute;left:16px;right:16px;bottom:15px;color:#FCF8F3}
+  .vcard__eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(252,248,243,.82)}
+  .vcard__title{font-weight:700;font-size:15.5px;line-height:1.25;margin-top:6px}
+  .vcard__play{position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:999px;display:grid;place-items:center;background:rgba(252,248,243,.9);font-size:12px;color:#B4562F;transition:.25s}
+  .vcard:hover .vcard__play{background:#B4562F;color:#FCF8F3}
+  .varrow{position:absolute;top:calc(50% - 20px);width:40px;height:40px;border-radius:999px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line-strong);color:var(--ink);cursor:pointer;z-index:3;box-shadow:0 8px 22px var(--shadow);font-size:16px}
+  .varrow:hover{background:var(--clay);color:var(--on-clay);border-color:var(--clay)}
+  .varrow--prev{left:-8px}.varrow--next{right:-8px}
+
+  .contact{text-align:center;max-width:720px}
+  .contact h2{font-size:clamp(32px,5vw,54px);margin-top:16px}
+  .contact p{color:var(--ink-dim);margin:1em auto 0;max-width:46ch}
+
+  @media(max-width:900px){
+    .pgrid{grid-template-columns:1fr}
+    .feature{grid-template-columns:1fr}
+    .xp{grid-template-columns:1fr}
+  }
+  @media(max-width:640px){.varrow{display:none}}
+</style>
