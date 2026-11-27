@@ -13,11 +13,15 @@ export const SITE = {
   email: 'muqeetkhan050@gmail.com',
 };
 
-export const SOCIALS = [
-  { label: 'GitHub', href: '#' }, // TODO: https://github.com/<you>
-  { label: 'LinkedIn', href: '#' }, // TODO: https://www.linkedin.com/in/<you>
+export const SOCIALS_ALL = [
+  { label: 'GitHub', href: 'https://github.com/muqeetkhan050' },
+  { label: 'LinkedIn', href: '' }, // TODO: paste your LinkedIn URL — hidden until set
+  { label: 'X / Twitter', href: 'https://twitter.com/itsmuqeetkhan' },
   { label: 'Instagram', href: 'https://www.instagram.com/muqeet.archive/' },
 ];
+
+// Only links that are filled in are shown on the site.
+export const SOCIALS = SOCIALS_ALL.filter((s) => s.href && s.href !== '#');
 
 export const STACK = [
   'Python', 'React', 'JavaScript', 'Node.js', 'Flask', 'Django', 'Redux',
@@ -49,8 +53,8 @@ export const PROJECTS: Project[] = [
       'Upload any PDF and ask it questions. Uses a Qdrant vector store and Google APIs to retrieve the right passages and answer instantly.',
     tags: ['RAG', 'Qdrant', 'Google APIs', 'React'],
     status: 'Live',
-    live: '',
-    code: '',
+    live: 'https://insight-ai-eight.vercel.app',
+    code: 'https://github.com/muqeetkhan050/Insight.AI',
   },
   {
     name: 'BrieflyAI',
@@ -58,8 +62,8 @@ export const PROJECTS: Project[] = [
       'Paste any article URL — it scrapes the page and returns a concise summary with the key insights and actionable highlights.',
     tags: ['React', 'NLP', 'Scraping'],
     status: 'Live',
-    live: '',
-    code: '',
+    live: 'https://brieflyai-nine.vercel.app',
+    code: 'https://github.com/muqeetkhan050/brieflyai',
   },
   {
     name: 'MyGym',
@@ -67,8 +71,8 @@ export const PROJECTS: Project[] = [
       'Log exercises in seconds instead of tracking by hand. Workouts are stored securely in Firebase for easy access anywhere.',
     tags: ['React', 'Firebase', 'Context API'],
     status: 'Live',
-    live: '',
-    code: '',
+    live: 'https://mygym-nine.vercel.app',
+    code: 'https://github.com/muqeetkhan050/mygym',
   },
 ];
 
